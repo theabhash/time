@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clock Fun</title>
+<meta name="theme-color" content="#0f6f8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clock Fun">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f9fb;--ink:#1d2340;--soft:#56607f;--line:#d9e6ec;--sun:#ffc531;--ok:#1f9d55;--okbg:#e3f6ea;--warnbg:#fff1e8;--hr:#cf2f49;--mn:#1c66c4;--c:#0f6f8a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:19px/1.4 "Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 40px}
+p{margin:8px 0}
+h2{font-size:25px;line-height:1.15;margin:24px 0 10px}
+.hr{color:var(--hr);font-weight:800}.mn{color:var(--mn);font-weight:800}
+.vis{max-width:100%;height:auto;display:block;margin:6px auto}
+/* hero: the sky follows the real time of day */
+.hero{color:#fff;background:#0f6f8a;padding-top:env(safe-area-inset-top)}
+.hero.dawn{background:#a4482f}.hero.day{background:#0f6f8a}.hero.night{background:#1e2a5c}
+.hero .in{max-width:720px;margin:0 auto;padding:18px 16px 20px;display:flex;align-items:center;gap:12px}
+.hero .hl{flex:1}
+.hero h1{font-size:clamp(38px,11vw,60px);line-height:.95;margin:0;font-weight:800}
+.hero p{margin:8px 0 0;font-size:18px;line-height:1.25}
+.tot{display:inline-flex;gap:6px;align-items:center;background:#fff;color:var(--ink);border-radius:999px;padding:4px 14px 2px;font-weight:800;font-size:20px;margin-top:12px}
+.now{flex:none;width:148px;background:none;border:0;color:#fff;padding:0;text-align:center;font-size:15px;line-height:1.2;font-weight:700}
+.now svg{display:block;margin:0 auto 6px}
+.st{width:22px;height:22px;fill:#cfdae2;flex:none}
+.st.on{fill:var(--sun)}
+.big .st{width:58px;height:58px}
+/* path */
+.path{display:flex;flex-direction:column;gap:10px}
+.tp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid var(--c);border-radius:22px;padding:10px 12px;min-height:80px;text-decoration:none;color:inherit}
+.tp .n{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.tp .e{font-size:36px;line-height:1;flex:none}
+.tp .tx{flex:1}
+.tp b{display:block;font-size:21px;line-height:1.1}
+.tp .tx span{color:var(--soft);font-size:15px;line-height:1.2;display:block}
+.tp .ss{display:flex;gap:1px;flex:none}
+.tp .ss .st{width:18px;height:18px}
+.tp.lock{border-style:dashed;border-color:#b9c9d3;background:transparent;color:#6b7892;cursor:default}
+.tp.lock .n{background:#a5b6c1}
+.note{color:var(--soft);font-size:15px;margin-top:28px;border-top:2px dashed var(--line);padding-top:12px}
+.lnk{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font-size:16px;min-height:44px;margin:4px 8px 4px 0}
+/* screens */
+.bar{display:flex;align-items:center;gap:10px;padding:12px 0 6px;position:sticky;top:0;background:var(--bg);z-index:5}
+.back{width:52px;height:52px;border-radius:50%;border:3px solid var(--line);background:#fff;font-size:30px;font-weight:800;flex:none;line-height:1;padding:0 0 4px}
+.bar h3{margin:0;font-size:24px;line-height:1.1;flex:1}
+.who{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--c);border-radius:22px;padding:10px 14px;margin:6px 0 12px}
+.who .e{font-size:46px;line-height:1;flex:none}
+.who p{margin:0;font-size:18px;line-height:1.3}
+.btn{display:block;width:100%;min-height:66px;border-radius:22px;border:0;background:var(--c);color:#fff;font-size:25px;font-weight:800;margin-top:12px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.btn.alt{background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn:active{transform:translateY(3px)}
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px;padding:5px}
+.prog i{width:16px;height:16px;border-radius:50%;background:#d3dfe6}
+.prog i.d{background:var(--c)}
+.prog i.cur{outline:3px solid var(--c);outline-offset:1px;background:#fff}
+.score{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin:6px 2px}
+.qcard{background:#fff;border-radius:26px;border:3px solid var(--c);padding:14px 12px;text-align:center}
+.say{font-size:22px;line-height:1.35;font-weight:600}
+.say small{display:block;color:var(--soft);font-size:16px;font-weight:500}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.choices.one{grid-template-columns:1fr}
+.ch{min-height:76px;border-radius:22px;border:3px solid var(--line);background:#fff;font-size:30px;line-height:1.15;font-weight:800;box-shadow:0 5px 0 var(--line);padding:6px}
+.choices.mid .ch{font-size:22px}
+.choices.one .ch{font-size:23px;min-height:62px}
+.ch .vis{margin:0 auto}
+.ch:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.ch.good{background:var(--okbg);border-color:var(--ok);color:#15703c;box-shadow:0 5px 0 var(--ok)}
+.ch.bad{background:#edf1f4;color:#8c99a8;border-color:#dde5ea;box-shadow:none}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fb{margin-top:14px;border-radius:22px;padding:12px 14px;text-align:center}
+.fb.ok{background:var(--okbg);color:#15703c;font-size:28px;font-weight:800}
+.fb.help{background:var(--warnbg);border:3px solid #ffd2bd;text-align:left}
+.fb.help .t{font-size:22px;font-weight:800;color:#a83c19;line-height:1.2;text-align:center}
+.fb .tt{text-align:center;font-weight:800;font-size:20px;color:#a83c19;margin-top:6px}
+.why{background:#fff;border-radius:18px;padding:8px 12px;margin-top:10px;font-size:18px;text-align:left;border:2px solid var(--line)}
+.why>b.wt{display:block;color:var(--c);font-size:19px}
+.small{font-size:16px;color:var(--soft)}
+/* learn */
+.lc{background:#fff;border-radius:22px;border:2px solid var(--line);padding:12px 14px;margin:0 0 12px}
+.lc h4{margin:0 0 4px;font-size:22px;color:var(--c);line-height:1.15}
+.lsay{text-align:center;font-size:19px;color:var(--soft);margin:6px 0}
+.lsay b{color:var(--ink)}
+.fbig{font-size:32px;text-align:center;line-height:1.15;margin:6px 0;font-weight:800;color:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.chip{min-width:50px;min-height:46px;border-radius:14px;border:3px solid var(--line);background:#fff;font-size:18px;font-weight:800;color:var(--soft);padding:2px 12px}
+.chip.on{border-color:var(--c);background:var(--c);color:#fff}
+.pmr{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+.pmr>span{min-width:92px;text-align:center;font-weight:800;font-size:19px;line-height:1.1}
+.pmr>span small{display:block;font-weight:600;font-size:14px;color:var(--soft)}
+.pm{width:52px;height:52px;border-radius:50%;border:3px solid var(--c);background:#fff;color:var(--c);font-size:28px;font-weight:800;line-height:1;padding:0 0 4px;flex:none}
+.pm.h{border-color:var(--hr);color:var(--hr)}.pm.m{border-color:var(--mn);color:var(--mn)}
+.dcb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dcb.solo{grid-template-columns:1fr}
+.dcb .pmr{flex-wrap:wrap;gap:4px 18px;margin:4px 0}
+.dcb .pmr>span{order:-1;flex:0 0 100%;font-size:17px}
+.dc svg{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.dc svg:active{cursor:grabbing}
+.dig{display:inline-flex;align-items:baseline;background:#18203f;color:#fff;border-radius:14px;padding:5px 16px 0;font-size:42px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.dig i{font-style:normal}.dig .h{color:#ffa3ae}.dig .m{color:#9ccdff}
+.dig small{font-size:.5em;margin-left:8px;color:#fff}
+.dbox{text-align:center;margin:8px 0}
+.tips{margin:6px 0;padding-left:24px}
+.tips li{margin:5px 0}
+.steps .sp{border-left:5px solid var(--c);padding:2px 0 2px 10px;margin:8px 0;animation:pop .3s both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sky{border-radius:18px;padding:14px;text-align:center;color:#fff;transition:background .3s}
+.sky .em{font-size:54px;line-height:1.1}
+.sky p{margin:4px 0;font-size:19px;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:8px 0 0}
+.rl{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-weight:700}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:17px;margin:8px 0;font-variant-numeric:tabular-nums}
+.tt th,.tt td{border-bottom:2px solid var(--line);padding:7px 4px;text-align:center}
+.tt th:first-child{text-align:left}
+.tt thead th{color:var(--soft);font-size:15px}
+.tt td.hl{background:#ffe9a8;border-radius:10px;font-weight:800}
+.tt td button,.cal td button{border:0;background:none;padding:4px 0;width:100%;min-height:36px;font-weight:inherit}
+.cal caption{font-weight:800;font-size:20px;padding:2px 0 4px}
+.cal th{font-size:14px;color:var(--soft);padding:4px 0}
+.cal td{text-align:center;padding:5px 0;width:14.28%}
+.cal td.hl{background:#ffe9a8;border-radius:10px;font-weight:800}
+.cal td.hl2{background:var(--c);color:#fff;border-radius:10px;font-weight:800}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.facts div{background:var(--bg);border-radius:14px;padding:8px 10px;font-size:16px;line-height:1.25}
+.facts b{display:block;font-size:19px}
+.hbar{display:grid;gap:6px;margin:8px 0}
+.hbar .o{height:36px;border-radius:10px;border:2px solid var(--line);background:#fff;position:relative;overflow:hidden}
+.hbar .o i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--c) 30%,#fff)}
+.hbar .o span{position:relative;display:block;line-height:34px;padding-left:10px;font-weight:800;font-size:16px}
+/* result */
+.res{text-align:center;padding-top:20px}
+.res h2{font-size:38px;margin:8px 0}
+.res .big{display:flex;justify-content:center;gap:6px}
+.res p{font-size:21px;margin:8px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="think.js"></script>
+<script src="think-data.js"></script>
+<noscript><p style="padding:20px">This app needs JavaScript turned on.</p></noscript>
+<script>
+// ---------- saved progress (this device only) ----------
+const KEY='clock-fun-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||S.v!==1)S={v:1,stars:{},test:null,sound:true};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const TT_URL='https://times-tables-fun.pages.dev',FR_URL='https://fraction-fun.pages.dev';
+let C='#0f6f8a',TM=null;
+function setC(c){C=c;document.body.style.setProperty('--c',c)}
+function stop(){clearInterval(TM);TM=null}
+
+// ---------- the steps ----------
+const GROUPS=['Read the clock','Day, night and units','Use the time'];
+const T=[
+ {id:'oclock',g:0,title:'O’clock',who:'Pearly',e:'⏰',c:'#c22f4a',line:'I worry about being late! Knowing how to read a clock helps me feel calm. Let’s start with o’clock.'},
+ {id:'half',g:0,title:'Half past',who:'Pig',e:'🐷',c:'#c43c80',line:'Oink oink! (Pearly says Pig is asking: is it half past snack time yet?)'},
+ {id:'quarter',g:0,title:'Quarter past and quarter to',who:'Claudia',e:'🎨',c:'#7d4fcb',line:'I painted a clock and cut it into 4 equal quarters. Each quarter is 15 minutes.'},
+ {id:'five',g:0,title:'Count in 5s',who:'Matilda',e:'📚',c:'#1c66c4',line:'I count in 5s around the clock. If you know your 5 times table, you can read any clock!'},
+ {id:'pastto',g:0,title:'Past and to',who:'Andy and Terry',e:'🌳',c:'#1b7f45',line:'Going down one side of the clock we say “past”. Climbing up the other side we say “to”!'},
+ {id:'minute',g:0,title:'Every minute',who:'Stacey',e:'🔎',c:'#946000',line:'I like to be exact. Every little line on the clock is one minute.'},
+ {id:'ampm',g:1,title:'Morning or night?',who:'The BFG',e:'🌙',c:'#4655c4',line:'I catch dreams while you are asleep. Is that am or pm?'},
+ {id:'units',g:1,title:'Seconds, minutes, hours, days',who:'Charlie',e:'🍫',c:'#83532a',line:'Chocolate takes hours to make and seconds to eat! Let’s see how the units of time fit together.'},
+ {id:'h24',g:1,title:'24-hour time',who:'Pearly',e:'🧭',c:'#0b7a7a',line:'Explorers use 24-hour time, so nobody mixes up morning and night.'},
+ {id:'long',g:2,title:'How long did it take?',who:'Kristy',e:'⏱️',c:'#c24a20',line:'My club meetings start and finish on time. Let’s work out how long things take.'},
+ {id:'startend',g:2,title:'Start and finish times',who:'Jill',e:'🐱',c:'#0b7688',line:'My animals like to eat on time. When should I start? When will I finish?'},
+ {id:'table',g:2,title:'Timetables and calendars',who:'Mary Anne',e:'📅',c:'#b8185a',line:'I write every job in the club’s record book. Let’s read timetables and calendars.'}
+];
+const WP=[
+ {id:'w1',title:'One-step stories',who:'Pearly and Pig',e:'🎒',c:'#c22f4a',line:'Every adventure has a start time and a finish time. Can you help us work them out?'},
+ {id:'w2',title:'Two-step stories',who:'Kristy',e:'🧩',c:'#7d4fcb',line:'Busy days have more than one thing in them. Do one step, then the next.'},
+ {id:'w3',title:'Tricky stories',who:'Miss Honey',e:'🍯',c:'#946000',line:'These ones need careful thinking. Read the story twice, then draw a time line.'}
+];
+const ALL=[...T,...WP],W0=T.length,MAX=ALL.length*3;
+const got=id=>S.stars[id]||0;
+const isW=i=>i>=W0;
+const unlocked=i=>isW(i)?(i===W0||got(ALL[i-1].id)>0):(i<3||got(T[i-1].id)>0);
+const testOpen=()=>T.every(t=>got(t.id)>0);
+
+// ---------- helpers ----------
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const star=on=>`<svg class="st ${on?'on':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>`;
+const stars=n=>[0,1,2].map(i=>star(i<n)).join('');
+const PRAISE=['Yes! 🌟','Great thinking! ✨','Correct! 🎉','Brilliant! 💫','You got it! 🌟','Super! ⭐'];
+let AC;
+function tone(fs,dur){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*dur);g.gain.exponentialRampToValueAtTime(.18,t+i*dur+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*dur+dur);o.connect(g).connect(AC.destination);o.start(t+i*dur);o.stop(t+i*dur+dur+.05)})}catch(e){}}
+
+// ---------- time words. A time is minutes after midnight, 0 to 1439 ----------
+const nt=t=>((t%1440)+1440)%1440;
+const p2=n=>String(n).padStart(2,'0');
+const hh=t=>Math.floor(nt(t)/60)%12||12;
+const nextH=h=>h%12+1;
+const d12=t=>`${hh(t)}:${p2(nt(t)%60)}`;
+const ap=t=>nt(t)<720?'am':'pm';
+const dap=t=>`${d12(t)} ${ap(t)}`;
+const d24=t=>`${p2(Math.floor(nt(t)/60))}:${p2(nt(t)%60)}`;
+const W5={5:'five',10:'ten',20:'twenty',25:'twenty-five'};
+function words(t){const h=hh(t),m=nt(t)%60,n=nextH(h);
+ if(m===0)return `${h} o’clock`;if(m===15)return `quarter past ${h}`;if(m===30)return `half past ${h}`;if(m===45)return `quarter to ${n}`;
+ const k=m<30?m:60-m;return `${W5[k]||`${k} minute${k===1?'':'s'}`} ${m<30?'past':'to'} ${m<30?h:n}`}
+const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function dur(d){const h=Math.floor(d/60),m=d%60;return h&&m?`${pl(h,'hour')} ${pl(m,'minute')}`:h?pl(h,'hour'):pl(m,'minute')}
+function ds(d){const h=Math.floor(d/60),m=d%60;return h&&m?`${h} h ${m} min`:h?`${h} h`:`${m} min`}
+const dig=(t,o={})=>`<span class="dig">${o.h24?`<i class="h">${p2(Math.floor(nt(t)/60))}</i>`:`<i class="h">${hh(t)}</i>`}:<i class="m">${p2(nt(t)%60)}</i>${o.ap?`<small>${ap(t)}</small>`:''}</span>`;
+const dbox=(t,o)=>`<div class="dbox">${dig(t,o)}</div>`;
+
+// ---------- pictures ----------
+const HRC='#cf2f49',MNC='#1c66c4',INK='#1d2340';
+function sector(a,b,col){const P=x=>[120+78*Math.sin(x*Math.PI/30),120-78*Math.cos(x*Math.PI/30)];if(b-a>=60)return `<circle cx="120" cy="120" r="78" fill="${col}"/>`;
+ const[x0,y0]=P(a),[x1,y1]=P(b);return `<path d="M120 120L${x0.toFixed(1)} ${y0.toFixed(1)}A78 78 0 ${b-a>30?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${col}"/>`}
+function clock(t,o={}){const s=o.size||220,out=o.ring?28:4;let g='';
+ g+=`<circle cx="120" cy="120" r="114" fill="#fff" stroke="${o.rim||C}" stroke-width="7"/>`;
+ (o.shade||[]).forEach(x=>{g+=sector(x[0],x[1],x[2])});
+ for(let i=0;i<60;i++){const a=i*6,big=i%5===0;g+=`<line x1="120" y1="42" x2="120" y2="${big?51:46.5}" stroke="${INK}" stroke-width="${big?3:1.4}" transform="rotate(${a} 120 120)"/>`}
+ if(!o.nonum)for(let i=1;i<=12;i++){const a=i*Math.PI/6;g+=`<text x="${(120+94*Math.sin(a)).toFixed(1)}" y="${(120-94*Math.cos(a)+7.5).toFixed(1)}" font-size="22" font-weight="800" text-anchor="middle" fill="${INK}">${i}</text>`;
+  if(o.h24)g+=`<text x="${(120+62*Math.sin(a)).toFixed(1)}" y="${(120-62*Math.cos(a)+4.5).toFixed(1)}" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0b7a7a">${i===12?'00':i+12}</text>`}
+ if(o.ring)for(let i=0;i<12;i++){const a=i*Math.PI/6;g+=`<text x="${(120+132*Math.sin(a)).toFixed(1)}" y="${(120-132*Math.cos(a)+5.5).toFixed(1)}" font-size="16" font-weight="800" text-anchor="middle" fill="${MNC}">${i*5}</text>`}
+ g+=`<g class="hh" transform="rotate(${t*.5%360} 120 120)"><line x1="120" y1="132" x2="120" y2="84" stroke="${HRC}" stroke-width="10" stroke-linecap="round"/><path d="M120 68l10 19h-20z" fill="${HRC}"/>${o.drag?`<circle cx="120" cy="92" r="17" fill="${HRC}" opacity=".16"/>`:''}</g>`;
+ g+=`<g class="mh" transform="rotate(${t*6%360} 120 120)"><line x1="120" y1="136" x2="120" y2="60" stroke="${MNC}" stroke-width="6" stroke-linecap="round"/><path d="M120 44l7.5 19h-15z" fill="${MNC}"/>${o.drag?`<circle cx="120" cy="58" r="17" fill="${MNC}" opacity=".16"/>`:''}</g>`;
+ g+=`<circle cx="120" cy="120" r="7" fill="${INK}"/>`;
+ return `<svg class="vis" role="img" aria-label="${o.label||'Clock face'}" viewBox="${-out} ${-out} ${240+2*out} ${240+2*out}" width="${s}" height="${s}">${g}</svg>`}
+
+// a clock with hands you can drag. The short hand moves by itself when the long hand goes round, like a real clock.
+function dragClock(host,o){const mod=o.day?1440:720,snap=o.snap||5;let t=o.t||0;
+ host.innerHTML=`<div class="dc">${clock(t,{size:o.size||260,ring:o.ring,h24:o.h24,drag:1,label:'Clock. Drag the hands, or use the plus and minus buttons'})}</div><div class="dcb ${snap>=60?'solo':''}">
+ <div class="pmr"><button class="pm h" data-d="-60" aria-label="Hour back">−</button><span class="hr">Hour</span><button class="pm h" data-d="60" aria-label="Hour forward">+</button></div>
+ ${snap>=60?'':`<div class="pmr"><button class="pm m" data-d="${-snap}" aria-label="Minutes back">−</button><span class="mn">Minutes</span><button class="pm m" data-d="${snap}" aria-label="Minutes forward">+</button></div>`}</div>`;
+ const svg=host.querySelector('svg'),hg=svg.querySelector('.hh'),mg=svg.querySelector('.mh');
+ const set=v=>{t=((v%mod)+mod)%mod;hg.setAttribute('transform',`rotate(${t*.5%360} 120 120)`);mg.setAttribute('transform',`rotate(${t*6%360} 120 120)`);if(o.on)o.on(t)};
+ const pos=e=>{const r=svg.getBoundingClientRect(),v=svg.viewBox.baseVal,k=v.width/r.width,x=(e.clientX-r.left)*k+v.x-120,y=(e.clientY-r.top)*k+v.y-120;return{a:(Math.atan2(x,-y)*180/Math.PI+360)%360,d:Math.hypot(x,y)}};
+ const diff=(a,b)=>((a-b+540)%360)-180;
+ let hand=null,raw=0,last=0;
+ const move=e=>{const p=pos(e);if(p.d<8)return;
+  if(hand==='m'){raw+=diff(p.a,last)/6;last=p.a;const v=Math.round(raw/snap)*snap;if(((v%mod)+mod)%mod!==t)set(v)}
+  else{const m=t%60,h=((Math.round((p.a-m*.5)/30)%12)+12)%12,v=h*60+m+(mod===1440&&t>=720?720:0);if(v!==t)set(v)}};
+ svg.addEventListener('pointerdown',e=>{if(o.locked&&o.locked())return;const p=pos(e);if(p.d>128||p.d<12)return;
+  const dm=Math.abs(diff(p.a,t*6%360)),dh=Math.abs(diff(p.a,t*.5%360));
+  hand=snap>=60?'h':(Math.min(dm,dh)>28||Math.abs(dm-dh)<14)?(p.d>56?'m':'h'):dm<dh?'m':'h';
+  raw=t;last=t*6%360;try{svg.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();move(e)});
+ svg.addEventListener('pointermove',e=>{if(hand)move(e)});
+ ['pointerup','pointercancel'].forEach(n=>svg.addEventListener(n,()=>{hand=null}));
+ host.querySelector('.dcb').onclick=e=>{const b=e.target.closest('[data-d]');if(b&&!(o.locked&&o.locked()))set(t+ +b.dataset.d)};
+ if(o.on)o.on(t);
+ return{get:()=>t,set}}
+
+// time line with jumps. nodes are times in order; with back:true the jumps go backwards.
+function tline(nodes,o={}){const N=o.back?[...nodes].reverse():nodes,n=N.length,w=330,pad=38,y=66,X=i=>pad+(w-2*pad)*i/(n-1);let s=`<line x1="14" y1="${y}" x2="${w-14}" y2="${y}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+ for(let i=0;i<n-1;i++){const a=X(i),b=X(i+1),to=o.back?a+3:b-3;s+=`<path d="M${a+3} ${y-7}Q${(a+b)/2} ${y-50} ${b-3} ${y-7}" fill="none" stroke="${C}" stroke-width="3"/><path d="M${to} ${y-3}l-6 -10h12z" fill="${C}"/><text x="${(a+b)/2}" y="${y-38}" font-size="14.5" font-weight="800" text-anchor="middle" fill="${C}">${o.back?'−':'+'}${ds(N[i+1]-N[i])}</text>`}
+ N.forEach((t,i)=>{const end=i===(o.back?0:n-1);s+=`<circle cx="${X(i)}" cy="${y}" r="6" fill="${end?C:'#fff'}" stroke="${INK}" stroke-width="2.5"/><text x="${X(i)}" y="${y+25}" font-size="16" font-weight="800" text-anchor="middle" fill="${INK}">${o.h24?d24(t):d12(t)}</text>`});
+ return `<svg class="vis" viewBox="0 0 ${w} 100" width="${w}" height="100" role="img" aria-label="Time line">${s}</svg>`}
+const clean=a=>a.filter((x,i)=>!i||x!==a[i-1]);
+// from a to b, when you want to know how long
+function jGap(a,b){const H=60;if(b%H>=a%H){const h=Math.floor((b-a)/H)*H;return clean([a,a+h,b])}
+ const n=Math.ceil(a/H)*H;return clean([a,n,n+Math.floor((b-n)/H)*H,b])}
+// add d minutes: hours first, then minutes, stopping at the o'clock on the way
+function jAdd(a,d){const x=a+Math.floor(d/60)*60,e=a+d,n=Math.ceil(x/60)*60;return clean(n>x&&n<e?[a,x,n,e]:[a,x,e])}
+function jSub(e,d){const x=e-Math.floor(d/60)*60,s=e-d,n=Math.floor(x/60)*60;return clean(n<x&&n>s?[e,x,n,s]:[e,x,s])}
+const sayAdd=(a,d,f=dap)=>{const j=jAdd(a,d);return j.slice(1).map((x,i)=>`${f(j[i])} + ${ds(x-j[i])} = <b>${f(x)}</b>`).join('<br>')};
+const saySub=(e,d,f=dap)=>{const j=jSub(e,d);return j.slice(1).map((x,i)=>`${f(j[i])} − ${ds(j[i]-x)} = <b>${f(x)}</b>`).join('<br>')};
+const sayGap=(a,b)=>{const j=jGap(a,b);return j.length>2?`${j.slice(1).map((x,i)=>ds(x-j[i])).join(' + ')} = <b>${dur(b-a)}</b>`:`That is one jump of <b>${dur(b-a)}</b>.`};
+
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+const wd=(y,m,d)=>(new Date(y,m,d).getDay()+6)%7;
+function cal(y,m,o={}){const n=dim(y,m),f=wd(y,m,1);let r='',c='';for(let i=0;i<f;i++)c+='<td></td>';
+ for(let d=1;d<=n;d++){c+=`<td class="${o.hl2===d?'hl2':(o.hl||[]).includes(d)?'hl':''}">${o.tap?`<button data-day="${d}">${d}</button>`:d}</td>`;if((f+d)%7===0){r+=`<tr>${c}</tr>`;c=''}}
+ if(c)r+=`<tr>${c}</tr>`;return `<table class="cal"><caption>${MON[m]} ${y}</caption><tr>${DAYS.map(d=>`<th>${d.slice(0,3)}</th>`).join('')}</tr>${r}</table>`}
+function ttab(tt,hl=[],tap){return `<table class="tt"><thead><tr><th>Stop</th>${tt.bus.map((_,b)=>`<th>Bus ${b+1}</th>`).join('')}</tr></thead>${tt.stops.map((s,i)=>`<tr><th>${s}</th>${tt.bus.map((_,b)=>`<td class="${hl.some(x=>x[0]===i&&x[1]===b)?'hl':''}">${tap?`<button data-c="${i},${b}">${d12(tt.at(i,b))}</button>`:d12(tt.at(i,b))}</td>`).join('')}</tr>`).join('')}</table>`}
+function mkTT(){const stops=pick([['Home St','Library','Zoo','Beach'],['Base Camp','Ice Cave','Penguin Bay','Ship'],['Treehouse','Shops','School','Park']]);
+ const s=R(96,114)*5,gap=pick([30,40,45,60]),off=[0];for(let i=0;i<3;i++)off.push(off[i]+pick([5,10,15,20]));return{stops,off,bus:[s,s+gap,s+2*gap],gap,at(i,b){return this.bus[b]+off[i]}}}
+
+// ---------- practice questions ----------
+// {say,vis,ch,a,ex} is a pick-one question. {say,set,snap,ex} asks her to move the hands.
+function mk(a,wrong,padf){const s=[a];for(const x of wrong)if(x!==undefined&&x!==null&&!s.includes(x)&&s.length<4)s.push(x);let g=0;while(padf&&s.length<4&&g++<60){const x=padf();if(!s.includes(x))s.push(x)}return shuffle(s)}
+function exRead(t){t=nt(t)%720;const h=hh(t),m=t%60,n=nextH(h),k=Math.floor(m/5);
+ if(!m)return `The <span class="mn">long hand</span> points to 12, so it is an o’clock time. The <span class="hr">short hand</span> points to <b>${h}</b>. It is <b>${h} o’clock</b>.`;
+ return `${m%5===0?`The <span class="mn">long hand</span> points to ${k}. ${k} × 5 = <b>${m} minutes</b>.`:`${k?`Count in 5s with the <span class="mn">long hand</span>: ${k} × 5 = ${k*5}. Then ${k*5} and ${m%5} more = <b>${pl(m,'minute')}</b>.`:`The <span class="mn">long hand</span> is ${pl(m,'little line')} past the 12: <b>${pl(m,'minute')}</b>.`}`} The <span class="hr">short hand</span> is between ${h} and ${n}. It has not reached ${n} yet, so the hour is <b>${h}</b>.<br>The time is <b>${d12(t)}</b>, or ${words(t)}.`}
+function near(t){t=nt(t)%720;const h=Math.floor(t/60),m=t%60,sw=(Math.floor(m/5)%12)*60+h*5;return shuffle([t+60,t-60]).concat(m&&m!==30?[h*60+60-m]:[],[sw],[t+30,t+120]).map(x=>((x%720)+720)%720).filter(x=>x!==t)}
+const readQ=(t,f)=>({say:'What time is it?',vis:clock(t,{size:230}),ch:mk(f(t),near(t).map(f)),a:f(t),ex:exRead(t)});
+const whichQ=(t,label)=>{const f=x=>clock(x,{size:128});const n=near(t);return{say:`Which clock shows <b>${label}</b>?`,ch:mk(f(t),n.slice(0,3).map(f)),a:f(t),ex:exRead(t),pic:1}};
+const setQ=(t,label,snap)=>({say:`Move the hands to show <b>${label}</b>`,set:t,snap,ex:exRead(t)});
+const rt=(ms)=>R(0,11)*60+pick(ms);
+const ACT=[['Pearly eats breakfast at 7:15.','am','Breakfast is in the morning.'],['School finishes at 3:10.','pm','School finishes in the afternoon.'],['The stars are out. Pig is snoring at 11:30.','pm','11:30 at night is before midnight, so it is still pm.'],['Everyone is asleep. The BFG blows a dream through a window at 2:00.','am','2:00 in the middle of the night is after midnight, so it is am.'],['Jill feeds her cats their dinner at 5:45.','pm','Dinner is in the evening.'],['Matilda eats her lunch at 12:30.','pm','12:30 at lunchtime is just after noon, so it is pm.'],['The sun is coming up. It is 5:50.','am','Sunrise is in the morning.'],['Claudia goes to art class after school at 4:30.','pm','After school is the afternoon.'],['Miss Honey rings the bell for morning tea at 10:45.','am','Morning tea is in the morning, before noon.'],['Charlie goes to bed at 8:00.','pm','Bedtime is in the evening.']];
+const SENSE=[['How long does it take to brush your teeth?','2 minutes',['2 seconds','2 hours','2 days']],['How long is a night’s sleep for a child?','10 hours',['10 minutes','10 seconds','10 days']],['How long does it take to sneeze?','1 second',['1 minute','1 hour','1 day']],['How long is a school lunch break?','40 minutes',['40 seconds','40 hours','40 days']],['How long are the summer holidays?','6 weeks',['6 minutes','6 hours','6 seconds']],['How long does it take to eat an apple?','5 minutes',['5 hours','5 days','5 weeks']]];
+const UF=[['How many seconds are in 1 minute?',60,[100,30,24]],['How many minutes are in 1 hour?',60,[100,30,24]],['How many hours are in 1 day?',24,[12,60,7]],['How many days are in 1 week?',7,[5,10,12]],['How many days are in a fortnight?',14,[7,10,40]],['How many minutes are in half an hour?',30,[50,15,20]],['How many minutes are in a quarter of an hour?',15,[25,20,4]],['How many months are in 1 year?',12,[10,52,24]]];
+const dw=(d,ex=[])=>ex.concat([d+10,d-10,d+5,d-5,d+60,d+15,d+20]).filter(x=>x>0&&x!==d).map(dur);
+const tw=(t,ex=[],f=dap)=>ex.concat([t+10,t-10,t+60,t-60,t+5,t-5]).map(f);
+
+const G={
+ oclock(){const h=R(1,12),t=h%12*60,k=R(0,3);
+  if(k===0)return{...readQ(t,words),ch:mk(words(t),shuffle([t+60,t+660]).concat([0,t+120,t+600]).map(words))};if(k===1){const x=R(1,11)*60;return setQ(x,words(x),60)}if(k===2)return whichQ(t,words(t));
+  const a=R(1,8),n=R(1,3);return{say:`It is <b>${a} o’clock</b>. What time will it be in <b>${pl(n,'hour')}</b>?`,vis:clock(a*60,{size:190}),ch:mk(`${a+n} o’clock`,[`${a+n+1} o’clock`,`${a} o’clock`,`${a+n-1||12} o’clock`,`${a+n+2} o’clock`]),a:`${a+n} o’clock`,ex:`Every hour, the <span class="hr">short hand</span> moves on one number. Count on ${n} from ${a}: <b>${a+n} o’clock</b>.`}},
+ half(){const t=R(0,11)*60+30,h=hh(t),k=R(0,3);
+  if(k===0)return{...readQ(t,words),ch:mk(words(t),shuffle([t+60,t+660]).concat([390,t-30,t+30]).map(words))};if(k===1)return setQ(t,words(t),30);if(k===2)return whichQ(t,words(t));
+  return{say:`<b>Half past ${h}</b> is the same as…`,ch:mk(d12(t),[`${nextH(h)}:30`,`${h}:50`,`${h}:03`]),a:d12(t),ex:`Half an hour is 30 minutes. Half past ${h} means 30 minutes after ${h} o’clock: <b>${d12(t)}</b>.`}},
+ quarter(){const t=rt([15,45]),k=R(0,3),h=hh(t),n=nextH(h),past=t%60===15;
+  const why=past?`Quarter past means <b>15 minutes after</b> ${h} o’clock.`:`Quarter to means <b>15 minutes before</b> ${n} o’clock. It is not ${n} yet!`;
+  if(k===0)return{...readQ(t,words),ch:mk(words(t),[past?`quarter to ${n}`:`quarter past ${h}`,past?`quarter past ${n}`:`quarter to ${h}`,past?`quarter to ${h}`:`quarter past ${n}`]),ex:exRead(t)+'<br>'+why};
+  if(k===1)return{...setQ(t,words(t),15),ex:why+'<br>'+exRead(t)};if(k===2)return{...whichQ(t,words(t)),ex:why+'<br>'+exRead(t)};
+  return{say:`<b>${words(t)[0].toUpperCase()+words(t).slice(1)}</b> is the same as…`,ch:mk(d12(t),past?[`${h}:45`,`${h}:25`,`${nextH(h)}:15`]:[`${n}:45`,`${n}:15`,`${h}:15`]),a:d12(t),ex:why+` That is <b>${d12(t)}</b>.`}},
+ five(){const t=rt([5,10,20,25,35,40,50,55]),k=R(0,4);
+  if(k<2)return readQ(t,d12);if(k===2)return setQ(t,d12(t),5);if(k===3)return whichQ(t,d12(t));
+  const x=R(1,11);return{say:`The <span class="mn">long hand</span> points to <b>${x}</b>. How many minutes past the hour is it?`,ch:mk(String(x*5),[String(x),String(x*5+5),String(x*5-5||60),String(x*10)]),a:String(x*5),ex:`Count in 5s from the 12: ${Array.from({length:x},(_,i)=>(i+1)*5).join(', ')}. So ${x} × 5 = <b>${x*5} minutes</b>.`}},
+ pastto(){const m=pick([5,10,20,25,35,40,50,55,35,40,50,55]),t=R(0,11)*60+m,h=hh(t),n=nextH(h),to=m>30,k=R(0,3);
+  const why=to?`The long hand is on the “to” side. From ${m} minutes, count on to 60: ${60-m} minutes to go. So it is <b>${words(t)}</b>, or ${d12(t)}.`:`The long hand is on the “past” side. It is ${m} minutes after ${h}, so it is <b>${words(t)}</b>, or ${d12(t)}.`;
+  const W=words(t),wn=W[0].toUpperCase()+W.slice(1);
+  if(k===0)return{say:`<b>${wn}</b> is the same as…`,ch:mk(d12(t),to?[`${n}:${p2(m)}`,`${n}:${p2(60-m)}`,`${h}:${p2(60-m)}`]:[`${h}:${p2(60-m)}`,`${n}:${p2(m)}`,`${n}:${p2(60-m)}`]),a:d12(t),ex:why};
+  if(k===1)return{say:`How do you say <b>${d12(t)}</b>?`,vis:`<div class="dbox">${dig(t)}</div>`,ch:mk(W,[words(h%12*60+60-m),words(n%12*60+m),words(n%12*60+60-m)]),a:W,ex:why};
+  if(k===2)return{...setQ(t,W,5),ex:why};
+  const q=pick([35,40,45,50,55,20,25,30]);return{say:`It is <b>${h}:${p2(q)}</b>. How many minutes until <b>${n} o’clock</b>?`,ch:mk(String(60-q),[String(q),String(60-q+5),String(Math.abs(100-q)),String(60-q+10)]),a:String(60-q),ex:`There are 60 minutes in an hour. From ${q}, count on to 60: that is <b>${60-q} minutes</b>.`}},
+ minute(){let m;do m=R(1,59);while(m%5===0);const t=R(0,11)*60+m,k=R(0,3);
+  const f=x=>d12(x),w=[t+1,t-1,t+60,t+5,t-60].filter(x=>x>=0).map(x=>d12(x%720));
+  if(k<2)return{say:'What time is it, to the minute?',vis:clock(t,{size:270}),ch:mk(f(t),shuffle(w.slice(0,2)).concat(w.slice(2))),a:f(t),ex:exRead(t)};
+  if(k===2)return setQ(t,d12(t),1);
+  const kk=Math.floor(m/5)*5;return{say:`The long hand is <b>${pl(m-kk,'little line')}</b> after the <b>${kk/5||12}</b>. How many minutes past the hour?`,ch:mk(String(m),[String(m+1),String(kk/5+m-kk),String(m+5),String(m-1)]),a:String(m),ex:`${kk/5?`The ${kk/5} means ${kk/5} × 5 = ${kk} minutes.`:'The 12 means 0 minutes.'} Then count ${m-kk} more: ${kk} + ${m-kk} = <b>${m}</b>.`}},
+ ampm(){const k=R(0,4);
+  if(k<2){const a=pick(ACT);return{say:`${a[0]}<br>Is that <b>am</b> or <b>pm</b>?`,ch:['am','pm'],a:a[1],ex:`${a[2]} The answer is <b>${a[1]}</b>.<br><b>am</b> = midnight to noon. <b>pm</b> = noon to midnight.`}}
+  if(k===2){const h=shuffle([1,2,3,4,5,6,7,8,9,10,11]).slice(0,3),x=[h[0]*60+pick([0,30]),720+h[1]*60+pick([0,15]),pick([0,720])+h[2]*60+45],e=R(0,1),s=[...x].sort((a,b)=>a-b),a=e?s[0]:s[2];return{say:`Which time is the <b>${e?'earliest':'latest'}</b> in the day?`,ch:shuffle(x.map(dap)),a:dap(a),one:1,ex:`The day starts at midnight. All the am times come first, then the pm times.<br>In order: ${s.map(dap).join(' → ')}.`}}
+  if(k===3){const q=pick([['12 o’clock in the middle of the day','noon',['midnight','bedtime','sunrise']],['12 o’clock in the middle of the night','midnight',['noon','sunset','morning tea']]]);return{say:`What do we call <b>${q[0]}</b>?`,ch:mk(q[1],q[2]),a:q[1],ex:`<b>Noon</b> is 12 o’clock in the day. <b>Midnight</b> is 12 o’clock at night. A new day starts at midnight.`}}
+  const s=pick([10,11])*60+pick([0,30]),d=pick([2,3,4]),e=s+d*60;return{say:`It is <b>${dap(s)}</b>. What time will it be in <b>${d} hours</b>?`,ch:mk(dap(e),[`${d12(e)} am`,dap(e+60),dap(e-60)]),a:dap(e),ex:`${tline(clean([s,720,e]))}When we pass 12 noon, <b>am</b> changes to <b>pm</b>. It will be <b>${dap(e)}</b>.`}},
+ units(){const k=R(0,5);
+  if(k===0){const q=pick(UF);return{say:q[0],ch:mk(String(q[1]),q[2].map(String)),a:String(q[1]),ex:`The answer is <b>${q[1]}</b>.<br>60 seconds = 1 minute, 60 minutes = 1 hour, 24 hours = 1 day, 7 days = 1 week.`}}
+  if(k===1){const q=pick(SENSE);return{say:q[0],ch:mk(q[1],q[2]),a:q[1],ex:`Imagine doing it. A <b>second</b> is one blink, a <b>minute</b> is about 60 slow counts, and an <b>hour</b> is longer than a TV show. The best answer is <b>${q[1]}</b>.`}}
+  if(k===2){const h=R(2,5);return{say:`How many minutes are in <b>${h} hours</b>?`,ch:mk(String(h*60),[String(h*100),String(h*60+20),String(h*30),String(h*60-10)]),a:String(h*60),ex:`1 hour = 60 minutes. ${Array(h).fill(60).join(' + ')} = <b>${h*60}</b>.`}}
+  if(k===3){const h=R(1,2),m=pick([5,10,15,20,25,30,40,45,50]),d=h*60+m;return{say:`<b>${d} minutes</b> is the same as…`,ch:mk(dur(d),[d>=100?dur(Math.floor(d/100)*60+(d%100%60||5)):dur(60+m+20),dur(d+10),dur((h+1)*60+m),dur(d-5)]),a:dur(d),one:1,ex:`Take out ${h===1?'one hour (60 minutes)':'two hours (120 minutes)'}: ${d} − ${h*60} = ${m} left over. So it is <b>${dur(d)}</b>.`}}
+  if(k===4){const h=R(1,2),m=pick([5,10,15,20,25,30,35,45]);return{say:`How many minutes is <b>${dur(h*60+m)}</b>?`,ch:mk(String(h*60+m),[String(h*100+m),String(h*60+m+10),String(h+m),String(h*60)]),a:String(h*60+m),ex:`${h===1?'1 hour = 60 minutes':'2 hours = 120 minutes'}. ${h*60} + ${m} = <b>${h*60+m} minutes</b>.`}}
+  const h=R(1,3),m=pick([h*60,h*60-10,h*60+15,h*60+30,h*60-20]),A=`${m} minutes`,B=pl(h,'hour'),a=m===h*60?'They are the same':m>h*60?A:B;return{say:`Which is <b>longer</b>: ${A} or ${B}?`,ch:[A,B,'They are the same'],a,one:1,ex:`${B} = ${h*60} minutes. Compare ${m} and ${h*60}: ${m===h*60?'<b>they are the same</b>':`<b>${a}</b> is longer`}.`}},
+ h24(){const k=R(0,4);
+  if(k<2){const t=R(13,23)*60+R(0,11)*5,H=Math.floor(t/60);return k?{say:`Which is <b>${dap(t)}</b> in 24-hour time?`,ch:mk(d24(t),[d24(t-120),d24(t-720),d24(t+60>1439?t-60:t+60),d24(t-60)]),a:d24(t),ex:`It is pm, so <b>add 12</b> to the hour: ${H-12} + 12 = ${H}. That is <b>${d24(t)}</b>.`}:
+   {say:`What time is <b>${d24(t)}</b>?`,vis:`<div class="dbox">${dig(t,{h24:1})}</div>`,ch:mk(dap(t),[`${d12(t)} am`,dap(t-120),dap(t-60),dap(t+60)]),a:dap(t),ex:`The hour is more than 12, so <b>take away 12</b>: ${H} − 12 = ${H-12}. It is <b>${dap(t)}</b>.`}}
+  if(k===2){const z=R(0,1),m=pick([5,10,15,20,30,45]),t=(z?0:720)+m;return{say:`What time is <b>${d24(t)}</b>?`,vis:`<div class="dbox">${dig(t,{h24:1})}</div>`,ch:mk(dap(t),[`${d12(t)} ${z?'pm':'am'}`,`1:${p2(m)} ${ap(t)}`,`10:${p2(m)} ${ap(t)}`]),a:dap(t),ex:z?`<b>00</b> means the first hour after midnight. ${d24(t)} is ${m} minutes past midnight: <b>${dap(t)}</b>.`:`12 in 24-hour time is noon, so ${d24(t)} is ${m} minutes past noon: <b>${dap(t)}</b>.`}}
+  if(k===3){const t=R(1,9)*60+R(1,11)*5;return{say:`Which is <b>${dap(t)}</b> in 24-hour time?`,ch:mk(d24(t),[d24(t+720),d24(t+600),d24(t+60)]),a:d24(t),ex:`It is am, so the hour stays the same. Write two digits: <b>${d24(t)}</b>.`}}
+  const s=R(13,20)*60+R(1,9)*5,d=pick([20,25,35,40,50,60,75,90]);return{say:`Pearly’s snow plane leaves at <b>${d24(s)}</b> and lands at <b>${d24(s+d)}</b>. How long is the flight?`,ch:mk(dur(d),dw(d)),a:dur(d),one:1,ex:tline(jGap(s,s+d),{h24:1})+sayGap(s,s+d)}},
+ long(){const k=R(0,4);let s,d;if(k<2){const m=R(0,8)*5;s=R(1,11)*60+m;d=R(2,Math.max(2,(60-m)/5-1))*5}else if(k<4){const m=R(5,11)*5;s=R(1,10)*60+m;d=60-m+R(1,8)*5}else{s=R(1,8)*60+R(0,9)*5;d=pick([65,70,75,80,90,100,110,120,135])}
+  const e=s+d,dec=(Math.floor(e/60)*100+e%60)-(Math.floor(s/60)*100+s%60),st=pick([['The club meeting','starts','ends'],['Claudia’s art class','starts','ends'],['The treehouse movie','starts','ends'],['Pig’s nap','starts','ends']]);
+  return{say:`${st[0]} ${st[1]} at <b>${d12(s)}</b> and ${st[2]} at <b>${d12(e)}</b>. How long is it?`,ch:mk(dur(d),dw(d,dec>0&&dec!==d&&dec<200?[dec]:[])),a:dur(d),one:d>59||dec>59,ex:tline(jGap(s,e))+sayGap(s,e)}},
+ startend(){const k=R(0,4),s=R(1,8)*60+R(0,11)*5,d=k<3?R(3,11)*5:pick([60,75,80,90,105,120]),e=s+d;
+  if(k===0){const x=pick([['Jill starts brushing her cats at','It takes']]);return{say:`${x[0]} <b>${d12(s)}</b>. ${x[1]} <b>${dur(d)}</b>. Show the <b>finish time</b>.`,set:e%720,snap:5,ex:tline(jAdd(s,d))+sayAdd(s,d,d12)}}
+  if(k%2)return{say:`Jill starts walking her dog at <b>${d12(s)}</b>. The walk takes <b>${dur(d)}</b>. What time does it finish?`,ch:mk(d12(e),tw(e,[],d12)),a:d12(e),ex:tline(jAdd(s,d))+sayAdd(s,d,d12)};
+  return{say:`Jill finishes washing her horse at <b>${d12(e)}</b>. It took <b>${dur(d)}</b>. What time did she <b>start</b>?`,ch:mk(d12(s),tw(s,[e+d>779?s-15:e+d],d12)),a:d12(s),ex:tline(jSub(e,d),{back:1})+saySub(e,d,d12)}},
+ table(){const k=R(0,6);
+  if(k<4){const t=mkTT(),b=R(0,2),i=R(0,2),j=R(i+1,3),near5=x=>[x+5,x-5,x+10,x+t.gap].map(d12);
+   if(k===0){const d=t.off[j]-t.off[i];return{say:`How long does <b>Bus ${b+1}</b> take from <b>${t.stops[i]}</b> to <b>${t.stops[j]}</b>?`,vis:ttab(t),ch:mk(dur(d),dw(d)),a:dur(d),one:d>59,ex:`${t.stops[i]}: ${d12(t.at(i,b))}. ${t.stops[j]}: ${d12(t.at(j,b))}.${tline(jGap(t.at(i,b),t.at(j,b)))}${sayGap(t.at(i,b),t.at(j,b))}`}}
+   if(k===1){const bb=R(1,2),n=t.at(i,bb),x=n-R(1,t.gap/5-1)*5;return{say:`You get to the <b>${t.stops[i]}</b> stop at <b>${d12(x)}</b>. What time is the next bus?`,vis:ttab(t),ch:mk(d12(n),[d12(t.at(i,bb-1)),bb<2?d12(t.at(i,2)):d12(t.at(i,0)),d12(t.at(i+1,bb))]),a:d12(n),ex:`Look along the <b>${t.stops[i]}</b> row. The bus at ${d12(t.at(i,bb-1))} has gone. The next one is at <b>${d12(n)}</b>.`}}
+   if(k===2){const bb=R(0,1),by=t.at(3,bb)+R(1,t.gap/5-1)*5;return{say:`You must be at <b>${t.stops[3]}</b> by <b>${d12(by)}</b>. Which is the <b>latest</b> bus you can catch?`,vis:ttab(t),ch:['Bus 1','Bus 2','Bus 3'],a:`Bus ${bb+1}`,one:1,ex:`Look along the <b>${t.stops[3]}</b> row. Bus ${bb+1} gets there at ${d12(t.at(3,bb))}, which is in time. Bus ${bb+2} gets there at ${d12(t.at(3,bb+1))}, which is too late.`}}
+   const n=t.at(i,b),x=n-pick([10,15,20,25]);return{say:`It is <b>${d12(x)}</b>. Bus ${b+1} leaves the <b>${t.stops[i]}</b> stop soon. How many minutes until it comes?`,vis:ttab(t),ch:mk(String(n-x),[String(n-x+5),String(n-x-5),String(n-x+10)]),a:String(n-x),ex:`Bus ${b+1} is at ${t.stops[i]} at ${d12(n)}.${tline(jGap(x,n))}${sayGap(x,n)}`}}
+  const y=2027,m=R(0,11),n=dim(y,m),M=MON[m];
+  if(k===4){const d=R(1,n),w=wd(y,m,d);return{say:`What day of the week is <b>${d} ${M}</b>?`,vis:cal(y,m),ch:mk(DAYS[w],[DAYS[(w+1)%7],DAYS[(w+6)%7],DAYS[(w+3)%7]]),a:DAYS[w],mid:1,ex:`Find ${d}, then look up to the top of the column.${cal(y,m,{hl:[d]})}`}}
+  if(k===5){const d=R(1,n-14),w=R(1,2);return{say:`Today is <b>${d} ${M}</b>. What is the date in <b>${pl(w,'week')}</b>?`,vis:cal(y,m),ch:mk(`${d+7*w} ${M}`,[`${d+7*w+1} ${M}`,`${d+7*w-1} ${M}`,`${d+(w===1?14:7)} ${M}`]),a:`${d+7*w} ${M}`,mid:1,ex:`1 week = 7 days, so go straight down ${pl(w,'row')}: ${d} + ${7*w} = <b>${d+7*w}</b>.${cal(y,m,{hl:[d,d+7*w]})}`}}
+  const a=R(1,n-12),g=R(4,12);return{say:`Pearly’s next adventure starts on <b>${a+g} ${M}</b>. Today is <b>${a} ${M}</b>. How many days until it starts?`,vis:cal(y,m),ch:mk(String(g),[String(g+1),String(g-1),String(g+7)]),a:String(g),ex:`Count the jumps from ${a} to ${a+g} (don’t count today). ${a+g} − ${a} = <b>${g} days</b>.${cal(y,m,{hl:[a,a+g]})}`}},
+ // ----- word problems -----
+ w1(){const k=R(0,2),s=R(156,216)*5,d=R(3,11)*5,e=s+d;
+  if(k===0){const x=pick([[`Pig starts a mud bath at <b>${dap(s)}</b> and wallows for <b>${dur(d)}</b>.`,'What time does the mud bath finish?'],[`Pearly starts packing her adventure bag at <b>${dap(s)}</b>. It takes <b>${dur(d)}</b>.`,'What time is the bag ready?'],[`Claudia starts painting at <b>${dap(s)}</b>. She paints for <b>${dur(d)}</b>.`,'What time does she stop?'],[`Andy and Terry start building a slide at <b>${dap(s)}</b>. It takes <b>${dur(d)}</b>.`,'What time is the slide finished?'],[`Charlie’s bus leaves at <b>${dap(s)}</b>. The ride takes <b>${dur(d)}</b>.`,'What time does the bus arrive?']]);
+   return{say:`${x[0]}<br>${x[1]}`,ch:mk(dap(e),tw(e)),a:dap(e),mid:1,ex:`We know the start and how long. <b>Jump forward.</b>${tline(jAdd(s,d))}${sayAdd(s,d)}`}}
+  if(k===1){const x=pick([[`Matilda opens her book at <b>${dap(s)}</b> and closes it at <b>${dap(e)}</b>.`,'How long did she read for?'],[`Jill starts feeding her animals at <b>${dap(s)}</b> and finishes at <b>${dap(e)}</b>.`,'How long did it take?'],[`Pig falls asleep at <b>${dap(s)}</b> and wakes up at <b>${dap(e)}</b>.`,'How long was the nap?'],[`Kristy starts baby-sitting at <b>${dap(s)}</b> and finishes at <b>${dap(e)}</b>.`,'How long did she baby-sit for?']]);
+   return{say:`${x[0]}<br>${x[1]}`,ch:mk(dur(d),dw(d)),a:dur(d),mid:1,ex:`We know the start and the finish. <b>Find the gap.</b>${tline(jGap(s,e))}${sayGap(s,e)}`}}
+  const x=pick([[`Pearly’s swimming lesson ends at <b>${dap(e)}</b>. It went for <b>${dur(d)}</b>.`,'What time did it start?'],[`Mary Anne takes cupcakes out of the oven at <b>${dap(e)}</b>. They baked for <b>${dur(d)}</b>.`,'What time did they go in?'],[`Miss Honey’s class play ends at <b>${dap(e)}</b>. It went for <b>${dur(d)}</b>.`,'What time did it start?'],[`Pig finishes sniffing for truffles at <b>${dap(e)}</b>. It took <b>${dur(d)}</b>.`,'What time did Pig start?']]);
+  return{say:`${x[0]}<br>${x[1]}`,ch:mk(dap(s),tw(s)),a:dap(s),mid:1,ex:`We know the finish and how long. <b>Jump back.</b>${tline(jSub(e,d),{back:1})}${saySub(e,d)}`}},
+ w2(){const k=R(0,4);
+  if(k===0){const s=R(156,204)*5,a=pick([15,20,25,30,35,40]),b=pick([10,15,20,25]),e=s+a+b,x=pick([['Pearly','reads her map','feeds Pig'],['Claudia','paints a picture','washes her brushes'],['Matilda','reads at the library','walks home'],['Charlie','helps in the sweet shop','sweeps the floor']]);
+   return{say:`At <b>${dap(s)}</b>, ${x[0]} ${x[1]} for <b>${a} minutes</b>. Then ${x[0]} ${x[2]} for <b>${b} minutes</b>.<br>What time is it now?`,ch:mk(dap(e),tw(e,[s+a])),a:dap(e),mid:1,ex:`<b>Step 1:</b> add the two times: ${a} + ${b} = ${a+b} minutes${a+b>=60?`, which is ${dur(a+b)}`:''}.<br><b>Step 2:</b> jump forward from ${dap(s)}.${tline(jAdd(s,a+b))}${sayAdd(s,a+b)}`}}
+  if(k===1){const n=R(3,6),e=pick([5,10]),s=R(156,210)*5,d=n*e,x=pick([['Jill has','cats','Brushing each cat'],['Kristy has','birthday cards to make','Each card'],['Pearly has','snow boots to clean','Each boot']]);
+   return{say:`${x[0]} <b>${n} ${x[1]}</b>. ${x[2]} takes <b>${e} minutes</b>. She starts at <b>${dap(s)}</b>.<br>What time does she finish?`,ch:mk(dap(s+d),tw(s+d,[s+e,s+d+e])),a:dap(s+d),mid:1,ex:`<b>Step 1:</b> ${n} × ${e} = ${d} minutes altogether.<br><b>Step 2:</b> jump forward from ${dap(s)}.${tline(jAdd(s,d))}${sayAdd(s,d)}`}}
+  if(k===2){const s=R(180,210)*5,w=pick([10,15,20]),g=pick([5,10,15,20]),b=s+w+g;
+   return{say:`It is <b>${dap(s)}</b>. Pearly walks to the bus stop. It takes <b>${w} minutes</b>. The bus comes at <b>${dap(b)}</b>.<br>How long does Pearly wait at the stop?`,ch:mk(dur(g),[dur(w+g),dur(w),...dw(g)]),a:dur(g),mid:1,ex:`<b>Step 1:</b> Pearly gets to the stop at ${dap(s+w)}.<br><b>Step 2:</b> find the gap from ${d12(s+w)} to ${d12(b)}.${tline(jGap(s+w,b))}${sayGap(s+w,b)}`}}
+  if(k===3){const m=pick([10,15,20,25,30]),n=pick([2,3,4,5]),x=pick([['Stacey practises piano for','day'],['Matilda reads for','night'],['Pig rolls in the mud for','day']]),d=m*n;
+   return{say:`${x[0]} <b>${m} minutes</b> every ${x[1]}. How long is that in <b>${n} ${x[1]}s</b>?`,ch:mk(dur(d),[dur(d+m),d>m?dur(d-m):0,dur(d+10),dur(d+5),dur(d+20)].filter(Boolean)),a:dur(d),mid:1,ex:`<b>Step 1:</b> ${m} × ${n} = ${d} minutes.<br><b>Step 2:</b> ${d>=60?`60 minutes make 1 hour, so ${d} minutes = <b>${dur(d)}</b>.`:`That is less than 60, so it stays as <b>${dur(d)}</b>.`}`}}
+  const s1=R(156,190)*5,d1=R(6,16)*5,s2=s1+R(-6,6)*5;let d2;do d2=R(6,16)*5;while(d2===d1);const df=Math.abs(d1-d2),lg=d1>d2?'Andy':'Terry';
+  return{say:`Andy draws from <b>${d12(s1)}</b> to <b>${d12(s1+d1)}</b>. Terry draws from <b>${d12(s2)}</b> to <b>${d12(s2+d2)}</b>.<br>Who draws for longer, and by how much?`,ch:mk(`${lg}, by ${df} minutes`,[`${lg==='Andy'?'Terry':'Andy'}, by ${df} minutes`,`${lg}, by ${df+10} minutes`,`${lg}, by ${df+5} minutes`]),a:`${lg}, by ${df} minutes`,one:1,ex:`<b>Step 1:</b> Andy: ${dur(d1)}. Terry: ${dur(d2)}.<br><b>Step 2:</b> the difference is ${df} minutes, so <b>${lg} draws for ${df} minutes longer</b>.`}},
+ w3(){const k=R(0,5);
+  if(k===0){const f=R(0,1),x=pick([5,10,15]),t=R(156,216)*5+pick([0,5]),shown=f?t+x:t-x;
+   return{say:`Miss Honey’s clock is <b>${x} minutes ${f?'fast':'slow'}</b>. It shows <b>${dap(shown)}</b>.<br>What is the real time?`,ch:mk(dap(t),[dap(f?shown+x:shown-x),dap(shown),...tw(t)]),a:dap(t),mid:1,ex:`A <b>${f?'fast':'slow'}</b> clock shows a time that is too ${f?'late':'early'}. So ${f?'take away':'add'} ${x} minutes.<br>${d12(shown)} ${f?'−':'+'} ${x} min = <b>${dap(t)}</b>.`}}
+  if(k===1){const by=R(100,120)*5,a=pick([15,20,25,30]),b=pick([10,15,20,25,30,40]),s=by-a-b;
+   return{say:`Pearly must be at the airport by <b>${dap(by)}</b>. Packing takes <b>${a} minutes</b> and the drive takes <b>${b} minutes</b>.<br>What is the latest time she can start?`,ch:mk(dap(s),[dap(by-b),dap(by-a),dap(by+a+b),...tw(s)]),a:dap(s),mid:1,ex:`<b>Step 1:</b> ${a} + ${b} = ${a+b} minutes${a+b>=60?` (${dur(a+b)})`:''}.<br><b>Step 2:</b> work backwards from ${dap(by)}.${tline(jSub(by,a+b),{back:1})}${saySub(by,a+b)}`}}
+  if(k===2){const s=(19*60)+R(6,20)*5,e=1440+R(72,86)*5,d=e-s;
+   return{say:`Pig falls asleep at <b>${dap(s)}</b> and wakes up at <b>${dap(e)}</b> the next morning.<br>How long does Pig sleep?`,ch:mk(dur(d),[dur(d-60),dur(d+60),dur(d+30),dur(d-30)]),a:dur(d),mid:1,ex:`Stop at <b>midnight</b> on the way.${tline([s,1440,e])}${dur(1440-s)} + ${dur(e-1440)} = <b>${dur(d)}</b>.`}}
+  if(k===3){const g=pick([10,15,20,30]),n=R(3,6),s=R(8,10)*60,e=s+g*n;
+   return{say:`A boat leaves the island every <b>${g} minutes</b>. The first one is at <b>${dap(s)}</b> and the last one is at <b>${dap(e)}</b>.<br>How many boats leave?`,ch:mk(String(n+1),[String(n),String(n+2),String(n-1),String(n+3)]),a:String(n+1),ex:`List them: ${Array.from({length:n+1},(_,i)=>d12(s+i*g)).join(', ')}.<br>That is <b>${n+1} boats</b>. Don’t forget the first one!`}}
+  if(k===4){const s=R(156,190)*5,a=pick([60,75,80,90,100,105]),b=pick([10,15,20]),e=s+a+b;
+   return{say:`A film starts at <b>${dap(s)}</b>. The film goes for <b>${a} minutes</b>, with a break of <b>${b} minutes</b> in the middle.<br>What time does it end?`,ch:mk(dap(e),[dap(s+a),dap(e+60),...tw(e)]),a:dap(e),mid:1,ex:`<b>Step 1:</b> ${a} + ${b} = ${a+b} minutes = ${dur(a+b)}.<br><b>Step 2:</b> jump forward from ${dap(s)}.${tline(jAdd(s,a+b))}${sayAdd(s,a+b)}`}}
+  const s=R(156,200)*5,a=pick([30,35,40,45,50]),lt=pick([5,10,15]);let b;do b=pick([15,20,25,30,35]);while(lt+b===a);const ek=s+a,ec=s+lt+b,df=Math.abs(ek-ec),w=ek<ec?'Kristy':'Claudia';
+  return{say:`Kristy starts her homework at <b>${dap(s)}</b> and takes <b>${a} minutes</b>. Claudia starts <b>${lt} minutes later</b> and takes <b>${b} minutes</b>.<br>Who finishes first?`,ch:mk(`${w}, ${df} minutes earlier`,[`${w==='Kristy'?'Claudia':'Kristy'}, ${df} minutes earlier`,`${w}, ${df+5} minutes earlier`,`${w}, ${df+10} minutes earlier`]),a:`${w}, ${df} minutes earlier`,one:1,ex:`<b>Kristy:</b> ${dap(s)} + ${a} min = ${dap(ek)}.<br><b>Claudia:</b> starts at ${dap(s+lt)}, + ${b} min = ${dap(ec)}.<br><b>${w}</b> finishes first, by <b>${df} minutes</b>.`}}
+};
+
+// ---------- lessons ----------
+const chips=(k,v,cur,lab)=>`<div class="chips">${v.map(x=>`<button class="chip ${x===cur?'on':''}" data-k="${k}" data-v="${x}">${lab?lab(x):x}</button>`).join('')}</div>`;
+const pmr=(k,lab,sub)=>`<div class="pmr"><button class="pm" data-k="${k}" data-s="-1" aria-label="${lab} less">−</button><span>${lab}${sub?`<small>${sub}</small>`:''}</span><button class="pm" data-k="${k}" data-s="1" aria-label="${lab} more">+</button></div>`;
+const stepsCard=(el,list)=>{const n=list.map(()=>0);const draw=()=>{el.innerHTML=list.map((x,j)=>`<div class="lc"><h4>${x.h}</h4><p>${x.q}</p><div class="steps">${x.s.slice(0,n[j]).map(s=>`<div class="sp">${s}</div>`).join('')}</div>${n[j]<x.s.length?`<button class="btn alt" data-ex="${j}">${n[j]?'Next step ➜':'Show me how'}</button>`:''}</div>`).join('')};el.onclick=e=>{const b=e.target.closest('[data-ex]');if(b){n[+b.dataset.ex]++;draw()}};draw()};
+const HANDS=`<p><span class="hr">Short red hand</span> = hours.<br><span class="mn">Long blue hand</span> = minutes.</p>`;
+const L={
+ oclock(el){el.innerHTML=`<div class="lc"><h4>Try it: drag the short hand</h4>${HANDS}<div id="k"></div><div id="s"></div></div><div class="lc"><h4>Remember</h4><ul class="tips"><li>When the long hand points straight up to <b>12</b>, it is an <b>o’clock</b> time.</li><li>The short hand tells you <b>which</b> hour.</li><li>On a digital clock, o’clock looks like <b>:00</b>.</li></ul></div>`;
+  dragClock($('#k'),{t:180,snap:60,on:t=>{$('#s').innerHTML=`<div class="fbig">${words(t)}</div>${dbox(t)}`}})},
+ half(el){el.innerHTML=`<div class="lc"><h4>Halfway round</h4><p>In <b>half an hour</b> the long hand goes halfway round, from 12 down to 6. That is <b>30 minutes</b>.</p><div id="p"></div></div><div class="lc"><h4>Try it: move the hands</h4><div id="k"></div><div id="s"></div></div><div class="lc"><h4>Watch out!</h4><p>At half past 3, the short hand is <b>halfway between 3 and 4</b>. It has not reached 4 yet, so the hour is still <b>3</b>.</p>${clock(210,{size:170})}</div>`;
+  $('#p').innerHTML=clock(30,{size:190,shade:[[0,30,'#fbd3e4']]});
+  dragClock($('#k'),{t:210,snap:30,on:t=>{$('#s').innerHTML=`<div class="fbig">${words(t)}</div>${dbox(t)}`}})},
+ quarter(el){let m=15,h=4;el.innerHTML=`<div class="lc"><h4>Cut the clock into quarters</h4><p>An hour has 4 quarters. Each quarter is <b>15 minutes</b>.</p><div id="c"></div>${pmr('h','Change the hour')}<div id="v"></div></div><div class="lc"><h4>Past or to?</h4><ul class="tips"><li><b>Quarter past 4</b> is 15 minutes <b>after</b> 4 o’clock: 4:15.</li><li><b>Quarter to 5</b> is 15 minutes <b>before</b> 5 o’clock: 4:45. It is not 5 yet!</li></ul><p class="small">Want to practise halves and quarters? <a href="${FR_URL}">Open Fraction Fun</a></p></div>`;
+  const draw=()=>{const t=h%12*60+m,n=nextH(h);$('#c').innerHTML=chips('m',[0,15,30,45],m,x=>({0:'o’clock',15:'quarter past',30:'half past',45:'quarter to'}[x]));
+   $('#v').innerHTML=clock(t,{size:230,shade:m===45?[[45,60,'#e3d6fb']]:m?[[0,m,'#e3d6fb']]:[]})+`<div class="fbig">${words(t)}</div>${dbox(t)}<p class="lsay">${m===0?'The long hand is at the top.':m===45?`Only the last quarter is left: <b>15 minutes to go</b> until ${n}.`:`The long hand has gone ${m===15?'one quarter':'two quarters (a half)'} of the way round.`}</p>`};
+  el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='m')m=+b.dataset.v;else h=((h-1+ +b.dataset.s+12)%12)+1;draw()};draw()},
+ five(el){el.innerHTML=`<div class="lc"><h4>Try it: move the long hand</h4><p>The <span class="mn">blue numbers</span> are the minutes. Each big number is <b>5 more minutes</b>.</p><div id="k"></div><div id="s"></div></div><div class="lc"><h4>Matilda’s trick</h4><p>See which number the long hand points to, then <b>times it by 5</b>. If it points to 7, that is 7 × 5 = <b>35 minutes</b>.</p><p class="small">Need the 5 times table? <a href="${TT_URL}">Open Times Tables Fun</a></p></div>`;
+  dragClock($('#k'),{t:200,snap:5,ring:1,size:290,on:t=>{const m=t%60,k=m/5;$('#s').innerHTML=`${dbox(t)}<p class="lsay">Long hand on <b>${k||12}</b>: ${k?`${k} × 5 = <b>${m} minutes</b>`:'<b>0 minutes</b>, an o’clock time'}.<br>Short hand ${m?`between ${hh(t)} and ${nextH(hh(t))}: the hour is <b>${hh(t)}</b>`:`on <b>${hh(t)}</b>`}.</p>`}})},
+ pastto(el){el.innerHTML=`<div class="lc"><h4>Two sides of the clock</h4><div id="p"></div><p><b>First half</b> (12 down to 6): say <b>past</b> the hour we just had.<br><b>Second half</b> (6 up to 12): say <b>to</b> the hour that is coming next.</p></div><div class="lc"><h4>Try it: move the long hand</h4><div id="k"></div><div id="s"></div></div><div class="lc"><h4>From “to” into numbers</h4><p><b>Twenty to 4</b> means 20 minutes <b>before</b> 4 o’clock.</p><p>The hour before 4 is <b>3</b>, and 60 − 20 = <b>40</b>. So it is <b>3:40</b>.</p></div>`;
+  $('#p').innerHTML=`<svg class="vis" viewBox="0 0 240 240" width="210" height="210" role="img" aria-label="Clock with a past side and a to side"><circle cx="120" cy="120" r="112" fill="#fff" stroke="${C}" stroke-width="7"/><path d="M120 12A108 108 0 0 1 120 228Z" fill="#cdeedb"/><path d="M120 12A108 108 0 0 0 120 228Z" fill="#ffe6b8"/><text x="172" y="130" font-size="30" font-weight="800" text-anchor="middle" fill="#125c31">past</text><text x="68" y="130" font-size="30" font-weight="800" text-anchor="middle" fill="#7a5000">to</text><text x="120" y="36" font-size="22" font-weight="800" text-anchor="middle" fill="${INK}">12</text><text x="120" y="222" font-size="22" font-weight="800" text-anchor="middle" fill="${INK}">6</text></svg>`;
+  dragClock($('#k'),{t:220,snap:5,on:t=>{const m=t%60,h=hh(t);$('#s').innerHTML=`<div class="fbig">${words(t)}</div>${dbox(t)}<p class="lsay">${m===0||m===30?'':m<30?`<b>${m}</b> minutes past ${h}`:`60 − ${m} = <b>${60-m}</b> minutes to ${nextH(h)}`}</p>`}})},
+ minute(el){el.innerHTML=`<div class="lc"><h4>Try it: move the long hand slowly</h4><p>There are 60 little lines. Each one is <b>1 minute</b>.</p><div id="k"></div><div id="s"></div></div><div class="lc"><h4>The quick way</h4><p>Don’t count every line from the top!</p><ul class="tips"><li>Find the big number <b>just before</b> the long hand and count in 5s to it.</li><li>Then count on the little lines, one by one.</li></ul></div>`;
+  dragClock($('#k'),{t:203,snap:1,ring:1,size:300,on:t=>{const m=t%60,k=Math.floor(m/5);$('#s').innerHTML=`${dbox(t)}<p class="lsay">${k} × 5 = ${k*5}, and ${m%5} more = <b>${pl(m,'minute')}</b><br>${words(t)}</p>`}})},
+ ampm(el){el.innerHTML=`<div class="lc"><h4>Slide through the day</h4><div id="v"></div><input type="range" id="r" min="0" max="1425" step="15" value="435" aria-label="Time of day"><div class="rl"><span>midnight</span><span>noon</span><span>midnight</span></div></div><div class="lc"><h4>am and pm</h4><ul class="tips"><li>A day has 24 hours, so the clock goes round <b>twice</b>.</li><li><b>am</b> = midnight to noon (night and morning).</li><li><b>pm</b> = noon to midnight (afternoon and evening).</li><li>12:00 in the day is <b>noon</b>. 12:00 at night is <b>midnight</b>.</li></ul></div>`;
+  const D=[[0,'Everyone is asleep. The BFG is catching dreams.','🌙','#1e2a5c'],[330,'The sun is coming up.','🌅','#a4482f'],[420,'Breakfast time!','🥣','#0f6f8a'],[525,'School starts soon.','🎒','#0f6f8a'],[630,'Morning tea.','🍎','#0f6f8a'],[720,'Lunchtime. The sun is high.','☀️','#0a6a9c'],[810,'Afternoon lessons.','✏️','#0a6a9c'],[900,'Home time!','🏠','#0f6f8a'],[1050,'Dinner time.','🍝','#a4482f'],[1140,'Bath, book and bed.','📖','#3b3a78'],[1230,'You are asleep. Pig is snoring.','🐷','#1e2a5c']];
+  const r=$('#r'),draw=()=>{const t=+r.value,d=[...D].reverse().find(x=>t>=x[0]);$('#v').innerHTML=`<div class="sky" style="background:${d[3]}"><div class="em">${d[2]}</div><p>${d[1]}</p>${dig(t,{ap:1})}<p>${t===0?'Midnight: a new day starts':t===720?'Noon: am changes to pm':t<720?'am: before noon':'pm: after noon'}</p></div>`};r.oninput=draw;draw()},
+ units(el){let m=75;el.innerHTML=`<div class="lc"><h4>Facts to know</h4><div class="facts"><div><b>1 minute</b>60 seconds</div><div><b>1 hour</b>60 minutes</div><div><b>1 day</b>24 hours</div><div><b>1 week</b>7 days</div><div><b>1 fortnight</b>2 weeks, 14 days</div><div><b>1 year</b>12 months, 365 days</div></div></div><div class="lc"><h4>Minutes into hours</h4><p>Fill up hours with 60 minutes each. What is left over?</p><div id="c"></div><div id="v"></div></div><div class="lc"><h4>Watch out!</h4><p>An hour has <b>60</b> minutes, not 100. So 1 hour 20 minutes is 60 + 20 = <b>80 minutes</b>, not 120.</p></div>`;
+  const draw=()=>{const h=Math.floor(m/60),x=m%60;$('#c').innerHTML=chips('m',[45,60,75,90,100,120,150],m);$('#v').innerHTML=`<div class="hbar">${Array.from({length:Math.ceil(m/60)},(_,i)=>{const v=Math.min(60,m-i*60);return `<div class="o"><i style="width:${v/.6}%"></i><span>${v} min${v===60?' = 1 hour':''}</span></div>`}).join('')}</div><div class="fbig" style="font-size:25px">${m} minutes = ${dur(m)}</div><p class="lsay">${h?`${m} − ${h*60} = ${x} left over`:'Less than one hour'}</p>`};
+  el.onclick=e=>{const b=e.target.closest('[data-v]');if(b){m=+b.dataset.v;draw()}};draw()},
+ h24(el){el.innerHTML=`<div class="lc"><h4>Try it: move the hours</h4><p>After 12 noon, keep counting: 13, 14, 15… up to 23. The <b style="color:#0b7a7a">small green numbers</b> are the pm hours.</p><div id="k"></div><div id="s"></div></div><div class="lc"><h4>The rule</h4><ul class="tips"><li><b>am:</b> the hour stays the same. 7:30 am = 07:30</li><li><b>pm:</b> add 12 to the hour. 4:15 pm = 16:15</li><li><b>Going back:</b> if the hour is more than 12, take away 12.</li><li><b>Special ones:</b> 12:30 pm = 12:30, and 12:30 am = 00:30.</li></ul></div>`;
+  dragClock($('#k'),{t:920,snap:5,day:1,h24:1,size:280,on:t=>{const H=Math.floor(t/60);$('#s').innerHTML=`<div class="dbox">${dig(t,{h24:1})}</div><div class="fbig">${dap(t)}</div><p class="lsay">${H>12?`${H} − 12 = <b>${H-12}</b>, so it is ${H-12} pm`:H===12?'12 is noon':H===0?'00 is the hour after midnight':'Morning: the hour stays the same'}</p>`}})},
+ long(el){let s=160,e=255;el.innerHTML=`<div class="lc"><h4>Kristy’s jumping time line</h4><p>Don’t take the times away like normal numbers! <b>Jump</b> from the start to the finish.</p>${pmr('s','Start','<span id="ls"></span>')}${pmr('e','Finish','<span id="le"></span>')}<div id="v"></div><button class="btn alt" id="rnd">Try another one 🎲</button></div><div class="lc"><h4>How to jump</h4><ul class="tips"><li>If the minutes get bigger, jump the <b>hours</b> first, then the <b>minutes</b>.</li><li>If not, jump to the <b>next o’clock</b> first, then go on from there.</li><li>Add all your jumps together.</li></ul></div>`;
+  const draw=()=>{$('#ls').textContent=d12(s);$('#le').textContent=d12(e);$('#v').innerHTML=tline(jGap(s,e))+`<div class="fbig" style="font-size:26px">${dur(e-s)}</div><p class="lsay">${sayGap(s,e)}</p>`};
+  el.onclick=x=>{if(x.target.closest('#rnd')){s=R(12,96)*5;e=s+R(3,34)*5;return draw()}const b=x.target.closest('[data-k]');if(!b)return;const d=5*b.dataset.s;if(b.dataset.k==='s'){if(s+d>=60&&s+d<e)s+=d}else if(e+d>s&&e+d<=s+240)e+=d;draw()};draw()},
+ startend(el){let mode='f',t=220,d=45;el.innerHTML=`<div class="lc"><h4>Jump forward or jump back</h4><div id="c"></div>${pmr('t','Time','<span id="lt"></span>')}${pmr('d','How long','<span id="ld"></span>')}<div id="v"></div></div><div class="lc"><h4>Which way do I jump?</h4><ul class="tips"><li>Know the start? <b>Jump forward</b> to find the finish.</li><li>Know the finish? <b>Jump back</b> to find the start.</li><li>Stop at the o’clock on the way. It makes the minutes easier.</li></ul></div>`;
+  const draw=()=>{$('#c').innerHTML=chips('mode',['f','b'],mode,x=>x==='f'?'Find the finish':'Find the start');$('#lt').textContent=(mode==='f'?'starts ':'ends ')+d12(t);$('#ld').textContent=ds(d);
+   $('#v').innerHTML=mode==='f'?tline(jAdd(t,d))+`<div class="fbig" style="font-size:26px">Finishes at ${d12(t+d)}</div><p class="lsay">${sayAdd(t,d,d12)}</p>`:tline(jSub(t,d),{back:1})+`<div class="fbig" style="font-size:26px">Started at ${d12(t-d)}</div><p class="lsay">${saySub(t,d,d12)}</p>`};
+  el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,s=5*b.dataset.s;if(k==='mode')mode=b.dataset.v;else if(k==='t'){if(t+s>=200&&t+s<=700)t+=s}else if(d+s>=5&&d+s<=180)d+=s;draw()};draw()},
+ table(el){const tt={stops:['Base Camp','Ice Cave','Penguin Bay','Ship'],bus:[540,585,630],gap:45,off:[0,15,25,45],at(i,b){return this.bus[b]+this.off[i]}};let c=[1,1],day=9;
+  el.innerHTML=`<div class="lc"><h4>Read a timetable</h4><p>Go <b>across</b> from the stop and <b>down</b> from the bus. Tap any time.</p><div id="v"></div><p class="lsay" id="s"></p></div><div class="lc"><h4>Read a calendar</h4><p>Tap a date. One week later is <b>straight down</b>, because 1 week = 7 days.</p><div id="w"></div><p class="lsay" id="q"></p></div><div class="lc"><h4>Days in each month</h4><ul class="tips"><li><b>30 days:</b> April, June, September, November</li><li><b>28 days</b> (29 in a leap year)<b>:</b> February</li><li><b>31 days:</b> all the others</li></ul></div>`;
+  const draw=()=>{$('#v').innerHTML=ttab(tt,[c],1);const[i,b]=c;$('#s').innerHTML=`<b>Bus ${b+1}</b> is at <b>${tt.stops[i]}</b> at <b>${d12(tt.at(i,b))}</b>.${i<3?`<br>It gets to ${tt.stops[i+1]} ${pl(tt.off[i+1]-tt.off[i],'minute')} later.`:'<br>That is the last stop.'}`;
+   $('#w').innerHTML=cal(2027,2,{hl2:day,hl:day+7<=31?[day+7]:[],tap:1});$('#q').innerHTML=`<b>${day} March</b> is a <b>${DAYS[wd(2027,2,day)]}</b>.<br>One week later is ${day+7<=31?`${day+7} March`:`${day+7-31} April`}.`};
+  el.onclick=e=>{const a=e.target.closest('[data-c]'),b=e.target.closest('[data-day]');if(a)c=a.dataset.c.split(',').map(Number);if(b)day=+b.dataset.day;draw()};draw()},
+ w1(el){stepsCard(el,[{h:'Example: find the finish',q:'Pig starts a mud bath at 3:40 pm and wallows for 35 minutes. When does it finish?',s:['What do we know? The <b>start</b> and <b>how long</b>. So jump <b>forward</b>.',`From 3:40 to 4:00 is 20 minutes. There are 35 − 20 = 15 minutes left.${tline(jAdd(940,35))}`,'It finishes at <b>4:15 pm</b>.']},{h:'Example: find how long',q:'Matilda opens her book at 4:25 pm and closes it at 5:10 pm. How long did she read for?',s:['What do we know? The <b>start</b> and the <b>finish</b>. So find the <b>gap</b>.',`${tline(jGap(985,1030))}35 + 10 = <b>45 minutes</b>.`]}]);},
+ w2(el){stepsCard(el,[{h:'Example: two steps',q:'Pearly reads her map for 25 minutes, then feeds Pig for 15 minutes. She starts at 2:50 pm. What time does she finish?',s:['<b>Step 1:</b> add the two jobs. 25 + 15 = 40 minutes.',`<b>Step 2:</b> jump forward 40 minutes from 2:50.${tline(jAdd(890,40))}`,'She finishes at <b>3:30 pm</b>.']}])},
+ w3(el){stepsCard(el,[{h:'Example: work backwards',q:'Pearly must be at the airport by 9:00 am. Packing takes 20 minutes and the drive takes 30 minutes. What is the latest time she can start?',s:['<b>Step 1:</b> 20 + 30 = 50 minutes to get ready.',`<b>Step 2:</b> we know the finish, so jump <b>back</b> 50 minutes from 9:00.${tline(jSub(540,50),{back:1})}`,'She must start by <b>8:10 am</b>.']},{h:'Example: a clock that is wrong',q:'A clock is 10 minutes fast. It shows 2:05. What is the real time?',s:['A <b>fast</b> clock has gone too far. The real time is <b>earlier</b>.','2:05 take away 10 minutes = <b>1:55</b>.']}])}
+};
+
+// ---------- screens ----------
+const hdr=(t,back)=>`<div class="bar"><button class="back" onclick="${back}" aria-label="Back">‹</button><h3>${t}</h3></div>`;
+const card=(t,i,num)=>{const op=unlocked(i);return `<button class="tp ${op?'':'lock'}" style="--c:${t.c}" ${op?`onclick="topic(${i})"`:'disabled'}>${num?`<span class="n">${num}</span>`:''}<span class="e">${op?t.e:'🔒'}</span><span class="tx"><b>${t.title}</b><span>${op?`with ${t.who}`:isW(i)?`Finish ${ALL[i-1].title.toLowerCase()} to open`:`Finish step ${i} to open`}</span></span>${op?`<span class="ss" aria-label="${got(t.id)} of 3 stars">${stars(got(t.id))}</span>`:''}</button>`};
+let told=false;
+function nowBits(){const d=new Date(),t=d.getHours()*60+d.getMinutes();return{t,sky:t<330||t>=1170?'night':t<450||t>=1020?'dawn':'day'}}
+function drawNow(){const e=$('#now');if(!e)return stop();const{t}=nowBits();e.innerHTML=clock(t,{size:136,rim:'#ffc531',label:'Clock showing the time now'})+`<span>${told?`It is ${words(t)}<br>${dap(t)}`:'What time is it now?<br>Tap to check'}</span>`}
+function tellNow(){told=!told;drawNow()}
+function home(){stop();setC('#0f6f8a');told=false;const n=ALL.reduce((a,t)=>a+got(t.id),0);
+ app.innerHTML=`<header class="hero ${nowBits().sky}"><div class="in"><div class="hl"><h1>Clock Fun</h1><p>Read the clock, then solve time stories.</p><div class="tot">${star(true)} ${n} / ${MAX}</div></div><button class="now" id="now" onclick="tellNow()"></button></div></header>
+ <main class="wrap">${GROUPS.map((g,k)=>`<h2>${g}</h2><div class="path">${T.map((t,i)=>t.g===k?card(t,i,i+1):'').join('')}</div>`).join('')}
+ <h2>Word problems</h2><div class="path">${WP.map((t,j)=>card(t,W0+j)).join('')}</div>
+ ${window.thinkCards?thinkCards():''}
+ <h2>Test</h2><button class="tp ${testOpen()?'':'lock'}" ${testOpen()?'onclick="testIntro()"':'disabled'}><span class="e">${testOpen()?'🏆':'🔒'}</span><span class="tx"><b>Test</b><span>${testOpen()?(S.test?`Best: ${S.test.best} of 12`:'12 mixed questions'):'Finish all 12 steps to open it'}</span></span></button>
+ <h2>Your other apps</h2><div class="path"><a class="tp" style="--c:#1c66c4" href="${TT_URL}"><span class="e">✖️</span><span class="tx"><b>Times tables</b><span>The 5s help you read the clock</span></span></a><a class="tp" style="--c:#7d4fcb" href="${FR_URL}"><span class="e">🍕</span><span class="tx"><b>Fractions</b><span>Halves and quarters are on the clock too</span></span></a></div>
+ <div class="note"><button class="lnk" onclick="S.sound=!S.sound;save();home();scrollTo(0,document.body.scrollHeight)">Sound: ${S.sound?'on 🔊':'off 🔇'}</button><button class="lnk" onclick="resetAll()">Start again</button><p>Progress is saved on this device only. No sign-in, nothing is sent anywhere.</p></div></main>`;
+ drawNow();TM=setInterval(drawNow,5000);scrollTo(0,0)}
+function resetAll(){if(confirm('Start again? This clears all stars, badges and written answers on this device.')){S={v:1,stars:{},test:null,sound:S.sound};save();if(window.TH)TH.reset();home()}}
+function topic(i){stop();const t=ALL[i];setC(t.c);
+ app.innerHTML=`<main class="wrap">${hdr(t.title,'home()')}<div class="who"><span class="e">${t.e}</span><p><b>${t.who}:</b> ${t.line}</p></div><div id="learn"></div><button class="btn" onclick="practice(${i})">${isW(i)?'Start the stories':'Practise'} ➜</button></main>`;
+ L[t.id]($('#learn'));scrollTo(0,0)}
+
+// ---------- practice and test ----------
+let P=null;
+const fmt=s=>`${Math.floor(s/60)}:${p2(s%60)}`;
+const secs=()=>Math.round((Date.now()-P.start)/1000);
+function practice(i){stop();const t=ALL[i];setC(t.c);const N=isW(i)?6:8,qs=[],seen=new Set();let g=0;
+ while(qs.length<N&&g++<300){const q=G[t.id](),key=q.say+(q.vis||'')+q.a+q.set;if(seen.has(key)&&g<200)continue;seen.add(key);qs.push(q)}
+ P={i,t,qs,k:0,first:0,extra:0,test:false};showQ()}
+function testIntro(){stop();setC('#0f6f8a');app.innerHTML=`<main class="wrap">${hdr('Test','home()')}<div class="who"><span class="e">🏆</span><p><b>Miss Honey:</b> This test mixes everything you have learned. 12 questions, one try each. After each one I’ll show you how to work it out.</p></div>
+ <div class="lc"><ul class="tips"><li>There is no rush. Being careful matters more than being fast.</li><li>Draw time lines on paper if it helps.</li></ul></div>${S.test?`<p style="text-align:center">Your best: <b>${S.test.best} of 12</b> in ${fmt(S.test.time)}</p>`:''}<button class="btn" onclick="startTest()">Start ➜</button></main>`;scrollTo(0,0)}
+function startTest(){const ids=shuffle(['quarter','five','pastto','minute','ampm','units','h24','long','startend','table','w2','w3']);
+ P={test:true,qs:ids.map(id=>G[id]()),k:0,first:0,wrong:0,start:Date.now()};
+ stop();TM=setInterval(()=>{const e=$('#clk');if(e)e.textContent='⏱ '+fmt(secs())},1000);showQ()}
+function showQ(){const q=P.qs[P.k];P.tried=false;P.lock=false;
+ app.innerHTML=`<main class="wrap">${hdr(P.test?'Test':P.t.title,P.test?'testIntro()':`topic(${P.i})`)}
+ ${P.test?`<div class="score"><span>Question ${P.k+1} of ${P.qs.length}</span><span id="clk">⏱ ${fmt(secs())}</span></div>`:''}
+ <div class="prog">${P.qs.map((_,j)=>`<i class="${j<P.k?'d':j===P.k?'cur':''}"></i>`).join('')}</div>
+ <div class="qcard"><div class="say">${q.say}</div>${q.set!==undefined?'<div id="k"></div>':q.vis?`<div>${q.vis}</div>`:''}</div>
+ ${q.set!==undefined?`<button class="btn" id="chk">Check ✔</button>`:`<div class="choices ${q.one?'one':q.pic?'':q.mid||q.ch.some(c=>c.length>8)?'mid':''}">${q.ch.map((c,j)=>`<button class="ch" data-j="${j}" ${q.pic?`aria-label="Clock ${j+1}"`:''}>${c}</button>`).join('')}</div>`}<div id="fb"></div></main>`;
+ if(q.set!==undefined){const d=dragClock($('#k'),{t:0,snap:q.snap,size:260,locked:()=>P.lock});$('#chk').onclick=()=>checkSet(q,d)}
+ else app.querySelector('.choices').onclick=e=>{const b=e.target.closest('.ch');if(b&&!b.disabled&&!P.lock)answer(b,+b.dataset.j)};
+ scrollTo(0,0)}
+const showEx=()=>P.test||isW(P.i);
+const why=q=>`<div class="why"><b class="wt">How to work it out</b>${q.ex}</div>`;
+const see=()=>setTimeout(()=>{const f=$('#fb');if(f&&f.firstChild)f.scrollIntoView({behavior:'smooth',block:'nearest'})},50);
+function right(q){P.lock=true;if(!P.tried)P.first++;tone([660,880],.12);const fb=$('#fb'),me=P,k=P.k;
+ if(showEx())fb.innerHTML=`<div class="fb ok">${pick(PRAISE)}</div>${why(q)}<button class="btn" onclick="nextQ()">Next ➜</button>`;
+ else{fb.innerHTML=`<div class="fb ok">${pick(PRAISE)}</div>`;setTimeout(()=>{if(P===me&&P.k===k&&$('#fb')===fb)nextQ()},P.tried?1500:1000)}see()}
+function wrong(q,again,tip){tone([330,262],.15);const fb=$('#fb');
+ if(P.test){P.lock=true;P.wrong++;fb.innerHTML=`<div class="fb help"><div class="t">Not this time. The answer is ${q.set!==undefined?d12(q.set):q.pic?'the green one':q.a}.</div>${why(q)}</div><button class="btn" onclick="nextQ()">Next ➜</button>`;return see()}
+ if(!P.tried&&P.extra<3){P.extra++;P.qs.push(G[P.t.id]())}P.tried=true;
+ fb.innerHTML=`<div class="fb help"><div class="t">Not quite. Let’s work it out together.</div>${tip?`<p style="text-align:center"><b>${tip}</b></p>`:''}<div class="why">${q.ex}</div><div class="tt">${again}</div></div>`;see()}
+function answer(b,j){const q=P.qs[P.k],all=[...app.querySelectorAll('.ch')];
+ if(q.ch[j]===q.a){b.classList.add('good');all.forEach(x=>x.disabled=true);return right(q)}
+ b.classList.add('bad','shake');b.disabled=true;if(P.test)all.forEach(x=>{x.disabled=true;if(q.ch[+x.dataset.j]===q.a)x.classList.add('good')});
+ wrong(q,'Now pick again ☝️')}
+function checkSet(q,d){if(P.lock)return;const t=d.get(),a=q.set%720;
+ if(t%720===a){$('#chk').remove();return right(q)}
+ if(P.test){$('#chk').remove();wrong(q);d.set(a);return}
+ const mOK=t%60===a%60,hOK=Math.floor(t/60)===Math.floor(a/60);
+ wrong(q,'Move the hands and check again ☝️',mOK?'The minutes are right! Look at the short red hand.':hOK?'The hour is right! Look at the long blue hand.':'')}
+function nextQ(){P.k++;if(P.k<P.qs.length)showQ();else finish()}
+function finish(){stop();
+ if(P.test){const sc=P.qs.length-P.wrong,tm=secs(),nb=!S.test||sc>S.test.best||(sc===S.test.best&&tm<S.test.time);if(nb){S.test={best:sc,time:tm};save()}
+  app.innerHTML=`<main class="wrap"><div class="res"><div style="font-size:70px">${sc>=11?'🏆':sc>=8?'🌟':'💪'}</div><h2>${sc} of 12</h2><p>Time: ${fmt(tm)}${nb?' · New best!':''}</p><p>${sc===12?'Perfect! Every single one!':sc>=9?'Excellent work! You are nearly a time expert.':sc>=6?'Good work! Go back to the steps you found tricky, then try again.':'Keep going! Practise the steps again, and you will get there.'}</p></div>
+  <button class="btn" onclick="startTest()">Try again</button><button class="btn alt" onclick="home()">Home</button></main>`;tone([523,659,784,1047],.13);scrollTo(0,0);return}
+ const r=P.first/P.qs.length,st=r===1?3:r>=.75?2:1,id=P.t.id,was=got(id),i=P.i;S.stars[id]=Math.max(was,st);save();
+ const nx=i+1,last=i===W0-1||i===ALL.length-1;
+ const open=!was&&(isW(i)?!last:!last&&nx>=3);
+ app.innerHTML=`<main class="wrap"><div class="res"><div style="font-size:64px">${P.t.e}</div><div class="big">${stars(st)}</div><h2>${st===3?'Amazing!':st===2?'Great work!':'Well done!'}</h2><p>You got <b>${P.first}</b> right first time out of ${P.qs.length}.</p><p>${st<3?'Practise again to get 3 stars.':'You really know this one!'}</p>
+ ${open?`<p><b>🔓 ${ALL[nx].title} is open now!</b></p>`:''}${!was&&!isW(i)&&testOpen()?`<p><b>🔓 The Test is open now!</b></p>`:''}</div>
+ ${!last?`<button class="btn" onclick="topic(${nx})">Next: ${ALL[nx].title} ➜</button>`:isW(i)?`<button class="btn" onclick="TH.rList()">Try Think it through 🧩</button>`:`<button class="btn" onclick="topic(${W0})">Try the word problems 🎒</button>`}
+ <div class="row2"><button class="btn alt" onclick="practice(${i})">Again</button><button class="btn alt" onclick="home()">Home</button></div></main>`;
+ tone([523,659,784],.13);scrollTo(0,0)}
+
+home();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
